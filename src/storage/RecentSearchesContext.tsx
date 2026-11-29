@@ -1,42 +1,69 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, } from 'react';
+import { addRecent, removeRecent } from '../lib/recentSearches';
+import { loadRecent, saveRecent } from './recentStore';
 
-interface RecentSearchesContextValue {
+interface RecentSearchesValue {
   recent: string[];
   add: (city: string) => void;
   remove: (city: string) => void;
 }
 
-const RecentSearchesContext = createContext<RecentSearchesContextValue>({
-  recent: [],
-  add: () => {},
-  remove: () => {},
-});
+const RecentSearchesContext = createContext<RecentSearchesValue | null>(null);
 
-export function RecentSearchesProvider({ children }: { children: React.ReactNode }) {
+interface ProviderProps {
+  children: React.ReactNode;
+}
+
+export function RecentSearchesProvider({ children }: ProviderProps): React.JSX.Element {
   const [recent, setRecent] = useState<string[]>([]);
+  const recentRef = useRef<string[]>([]);
 
-  const add = (city: string) => {
-    const trimmed = city.trim();
-    if (!trimmed) return;
-    setRecent((prev) => [
-      trimmed,
-      ...prev.filter((item) => item.toLowerCase() !== trimmed.toLowerCase()),
-    ].slice(0, 5));
-  };
+  useEffect(() => {
+    let cancelled = false;
+    void loadRecent().then((stored) => {
+      if (cancelled) {
+        return;
+      }
+      const merged = recentRef.current.reduceRight(
+        (acc, city) => addRecent(acc, city),
+        stored,
+      );
+      recentRef.current = merged;
+      setRecent(merged);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const remove = (city: string) => {
-    setRecent((prev) =>
-      prev.filter((item) => item.toLowerCase() !== city.trim().toLowerCase())
-    );
-  };
+  const add = useCallback((city: string): void => {
+    const next = addRecent(recentRef.current, city);
+    recentRef.current = next;
+    setRecent(next);
+    void saveRecent(next);
+  }, []);
+
+  const remove = useCallback((city: string): void => {
+    const next = removeRecent(recentRef.current, city);
+    recentRef.current = next;
+    setRecent(next);
+    void saveRecent(next);
+  }, []);
+
+  const value = useMemo<RecentSearchesValue>(
+    () => ({ recent, add, remove }),
+    [recent, add, remove],
+  );
 
   return (
-    <RecentSearchesContext.Provider value={{ recent, add, remove }}>
-      {children}
-    </RecentSearchesContext.Provider>
+    <RecentSearchesContext.Provider value={value}>{children}</RecentSearchesContext.Provider>
   );
 }
 
-export function useRecentSearches() {
-  return useContext(RecentSearchesContext);
+export function useRecentSearches(): RecentSearchesValue {
+  const ctx = useContext(RecentSearchesContext);
+  if (ctx === null) {
+    throw new Error('useRecentSearches must be used inside RecentSearchesProvider');
+  }
+  return ctx;
 }
