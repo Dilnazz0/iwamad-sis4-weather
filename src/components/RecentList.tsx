@@ -7,93 +7,77 @@ interface RecentListProps {
   onSelect: (city: string) => void;
 }
 
-export function RecentList({ onSelect }: RecentListProps) {
+const MIN_TOUCH_TARGET = 44;
+
+export function RecentList({ onSelect }: RecentListProps): React.JSX.Element | null {
   const { recent, remove } = useRecentSearches();
-  const theme = useTheme();
+  const { colors, fontSizes, spacing, radius, fontFamily } = useTheme();
 
   if (recent.length === 0) {
     return null;
   }
 
   return (
-    <View style={{ marginTop: theme.spacing.lg }}>
+    <View style={{ marginTop: spacing.md }}>
       <Text
-        style={[
-          styles.heading,
-          {
-            color: theme.colors.textPrimary,
-            fontSize: theme.fontSizes.subtitle,
-            fontFamily: theme.fontFamily,
-          },
-        ]}
+        accessibilityRole="header"
+        style={{
+          color: colors.textPrimary,
+          fontSize: fontSizes.subtitle,
+          fontFamily: fontFamily,
+          marginBottom: spacing.xs,
+          fontWeight: 700,
+        }}
       >
         Recent searches
       </Text>
       <Text
         style={{
-          color: theme.colors.textSecondary,
-          fontSize: theme.fontSizes.caption,
-          fontFamily: theme.fontFamily,
-          marginTop: 2,
-          marginBottom: theme.spacing.sm,
+          color: colors.textSecondary,
+          fontSize: fontSizes.caption,
+          fontFamily: fontFamily,
+          marginBottom: spacing.sm,
         }}
       >
         Tap a city to open, long-press to remove
       </Text>
-
-      <View style={{ gap: theme.spacing.xs }}>
-        {recent.map((city) => (
-          <Pressable
-            key={city}
-            onPress={() => onSelect(city)}
-            onLongPress={() => remove(city)}
-            style={({ pressed }) => [
-              styles.row,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radius.md,
-                paddingHorizontal: theme.spacing.md,
-                opacity: pressed ? 0.75 : 1,
-              },
-            ]}
+      {recent.map((city) => (
+        <Pressable
+          key={city.toLowerCase()}
+          accessibilityRole="button"
+          accessibilityLabel={`${city}. Tap to open, long-press to remove`}
+          onPress={() => onSelect(city)}
+          onLongPress={() => remove(city)}
+          style={({ pressed }) => [
+            styles.item,
+            {
+              backgroundColor: pressed ? colors.border : colors.surfaceElevated,
+              borderColor: colors.surfaceElevated,
+              borderRadius: radius.md,
+              paddingHorizontal: spacing.md,
+              marginBottom: spacing.xs,
+            },
+          ]}
+        >
+          <Text
+            style={{
+              color: colors.textPrimary,
+              fontSize: fontSizes.body,
+              fontFamily: fontFamily,
+            }}
           >
-            <Text
-              style={{
-                color: theme.colors.textPrimary,
-                fontSize: theme.fontSizes.body,
-                fontFamily: theme.fontFamily,
-                fontWeight: '500',
-              }}
-            >
-              {city}
-            </Text>
-            <Text
-              style={{
-                color: theme.colors.accent,
-                fontSize: theme.fontSizes.caption,
-                fontFamily: theme.fontFamily,
-                fontWeight: '600',
-              }}
-            >
-              Open →
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+            {city}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    fontWeight: '700',
-  },
-  row: {
-    minHeight: 48,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  item: {
+    minHeight: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });
