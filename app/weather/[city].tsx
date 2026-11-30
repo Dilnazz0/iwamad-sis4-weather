@@ -44,7 +44,7 @@ export default function CityWeatherScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={async () => { await refetch(); }}
             tintColor={theme.colors.accent}
           />
         }
