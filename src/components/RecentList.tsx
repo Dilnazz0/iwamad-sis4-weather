@@ -52,7 +52,7 @@ export function RecentList({ onSelect }: RecentListProps): React.JSX.Element | n
             styles.item,
             {
               backgroundColor: pressed ? colors.border : colors.surfaceElevated,
-              borderColor: colors.surfaceElevated,
+              borderColor: colors.border,
               borderRadius: radius.md,
               paddingHorizontal: spacing.md,
               marginBottom: spacing.xs,
