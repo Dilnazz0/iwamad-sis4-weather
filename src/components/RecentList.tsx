@@ -27,6 +27,7 @@ export function RecentList({ onSelect }: RecentListProps): React.JSX.Element | n
           fontFamily: fontFamily,
           marginBottom: spacing.xs,
           fontWeight: 700,
+          borderColor: colors.border,
         }}
       >
         Recent searches
