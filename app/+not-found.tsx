@@ -1,108 +1,91 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '../src/theme';
 
 export default function NotFoundScreen() {
   const theme = useTheme();
+  const router = useRouter();
 
   return (
-    <>
+    <View style={[styles.container, { backgroundColor: theme.bg }]}>
       <Stack.Screen options={{ title: 'Page Not Found' }} />
+
       <View
         style={[
-          styles.container,
-          { backgroundColor: theme.colors.background, padding: theme.spacing.lg },
+          styles.card,
+          { backgroundColor: theme.card, borderColor: theme.border },
         ]}
       >
-        <Text
-          style={[
-            styles.code,
-            {
-              color: theme.colors.accent,
-              fontSize: theme.fontSizes.hero,
-              fontFamily: theme.fontFamily,
-            },
-          ]}
-        >
-          404
+        <View style={[styles.codeBadge, { backgroundColor: theme.accentBg }]}>
+          <Text style={[styles.codeText, { color: theme.accent }]}>404</Text>
+        </View>
+
+        <Text style={[styles.title, { color: theme.text }]}>
+          Page not found
         </Text>
-        <Text
-          style={[
-            styles.title,
-            {
-              color: theme.colors.textPrimary,
-              fontSize: theme.fontSizes.title,
-              fontFamily: theme.fontFamily,
-              marginTop: theme.spacing.sm,
-            },
-          ]}
-        >
-          Screen not found
-        </Text>
-        <Text
-          style={[
-            styles.subtitle,
-            {
-              color: theme.colors.textSecondary,
-              fontSize: theme.fontSizes.body,
-              fontFamily: theme.fontFamily,
-              marginTop: theme.spacing.xs,
-              marginBottom: theme.spacing.lg,
-            },
-          ]}
-        >
-          The page you are looking for does not exist.
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
+          The route you opened doesn’t exist. Head back to search weather in your city.
         </Text>
 
-        <Link href="/" asChild>
-          <Pressable
-            style={({ pressed }) => [
-              styles.button,
-              {
-                backgroundColor: theme.colors.accent,
-                borderRadius: theme.radius.md,
-                paddingHorizontal: theme.spacing.lg,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}
-          >
-            <Text
-              style={{
-                color: theme.colors.accentText,
-                fontSize: theme.fontSizes.body,
-                fontFamily: theme.fontFamily,
-                fontWeight: '600',
-              }}
-            >
-              Back to Search
-            </Text>
-          </Pressable>
-        </Link>
+        <Pressable
+          onPress={() => router.replace('/')}
+          style={[styles.button, { backgroundColor: theme.accent }]}
+        >
+          <Text style={[styles.buttonText, { color: theme.accentText }]}>
+            Go to Home
+          </Text>
+        </Pressable>
       </View>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  code: {
+  card: {
+    width: '100%',
+    maxWidth: 420,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 28,
+    alignItems: 'center',
+    gap: 14,
+  },
+  codeBadge: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 16,
+  },
+  codeText: {
+    fontSize: 32,
     fontWeight: '800',
+    letterSpacing: 1,
   },
   title: {
+    fontSize: 22,
     fontWeight: '700',
-    textAlign: 'center',
   },
   subtitle: {
+    fontSize: 15,
     textAlign: 'center',
+    lineHeight: 22,
   },
   button: {
+    marginTop: 8,
     minHeight: 48,
+    paddingHorizontal: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  buttonText: {
+    fontSize: 15,
+    fontWeight: '700',
   },
 });
