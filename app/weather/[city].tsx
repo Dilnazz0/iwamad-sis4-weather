@@ -97,6 +97,35 @@ export default function CityWeatherScreen() {
       : `${Math.round((tempC * 9) / 5 + 32)}°F`
     : '';
 
+  const renderOfflineError = () => (
+    <View
+      style={[
+        styles.stateCard,
+        { backgroundColor: theme.card, borderColor: theme.border },
+      ]}
+    >
+      <View style={[styles.iconCircle, { backgroundColor: theme.dangerBg }]}>
+        <Text style={styles.emojiLarge}>📡</Text>
+      </View>
+      <Text style={[styles.stateTitle, { color: theme.text }]}>
+        Could not load the weather
+      </Text>
+      <Text style={[styles.stateText, { color: theme.textMuted }]}>
+        Unable to load weather right now. Please check your internet connection.
+      </Text>
+      <Pressable
+        onPress={() => {
+          void refetch();
+        }}
+        style={[styles.actionBtn, { backgroundColor: theme.accent }]}
+      >
+        <Text style={[styles.actionBtnText, { color: theme.accentText }]}>
+          Retry
+        </Text>
+      </Pressable>
+    </View>
+  );
+
   return (
     <ScrollView
       style={[styles.flex, { backgroundColor: theme.bg }]}
@@ -152,32 +181,7 @@ export default function CityWeatherScreen() {
             </Pressable>
           </View>
         ) : isError ? (
-          <View
-            style={[
-              styles.stateCard,
-              { backgroundColor: theme.card, borderColor: theme.border },
-            ]}
-          >
-            <View style={[styles.iconCircle, { backgroundColor: theme.dangerBg }]}>
-              <Text style={styles.emojiLarge}>📡</Text>
-            </View>
-            <Text style={[styles.stateTitle, { color: theme.text }]}>
-              Could not load the weather
-            </Text>
-            <Text style={[styles.stateText, { color: theme.textMuted }]}>
-              Unable to load weather right now. Please check your internet connection.
-            </Text>
-            <Pressable
-              onPress={() => {
-                void refetch();
-              }}
-              style={[styles.actionBtn, { backgroundColor: theme.accent }]}
-            >
-              <Text style={[styles.actionBtnText, { color: theme.accentText }]}>
-                Retry
-              </Text>
-            </Pressable>
-          </View>
+          renderOfflineError()
         ) : data ? (
           <Animated.View
             style={{
@@ -320,7 +324,9 @@ export default function CityWeatherScreen() {
               </Text>
             </Pressable>
           </Animated.View>
-        ) : null}
+        ) : (
+          renderOfflineError()
+        )}
       </View>
     </ScrollView>
   );
